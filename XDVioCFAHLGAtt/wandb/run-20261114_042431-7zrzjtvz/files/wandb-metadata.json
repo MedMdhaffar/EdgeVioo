@@ -1,0 +1,55 @@
+{
+  "os":  "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+  "python":  "CPython 3.11.15",
+  "startedAt":  "2026-11-14T03:24:31.796910Z",
+  "args":  [
+    "--gpus",
+    "0",
+    "--model-name",
+    "cfa_hlgatt_gpu",
+    "--wandb-mode",
+    "online",
+    "--wandb-project",
+    "cfa-hlgatt",
+    "--wandb-run-name",
+    "cfa_hlgatt_gpu"
+  ],
+  "program":  "/home/intern/tutoree/EdgeVioo/XDVioCFAHLGAtt/main.py",
+  "codePath":  "XDVioCFAHLGAtt/main.py",
+  "codePathLocal":  "main.py",
+  "git":  {
+    "remote":  "https://github.com/MedMdhaffar/EdgeVioo.git",
+    "commit":  "9c72ea814f2e3a3914bf20234fb4811a8646a78a"
+  },
+  "email":  "mohamed.medhaffar12345@gmail.com",
+  "root":  "/home/intern/tutoree/EdgeVioo/XDVioCFAHLGAtt",
+  "host":  "Analytic",
+  "executable":  "/home/intern/miniforge3/envs/cuda-dev/bin/python",
+  "cpu_count":  8,
+  "cpu_count_logical":  8,
+  "gpu":  "NVIDIA A100-SXM4-80GB",
+  "gpu_count":  1,
+  "disk":  {
+    "/":  {
+      "total":  "524714139648",
+      "used":  "457708724224"
+    }
+  },
+  "memory":  {
+    "total":  "33654800384"
+  },
+  "cpu":  {
+    "model":  "Intel(R) Xeon(R) Platinum 8380 CPU @ 2.30GHz"
+  },
+  "gpu_nvidia":  [
+    {
+      "name":  "NVIDIA A100-SXM4-80GB",
+      "architecture":  "Ampere",
+      "uuid":  "GPU-41d9313e-3041-09a7-4dce-c6b9020fe0bf",
+      "pciBusId":  "00000000:03:00.0",
+      "numaNode":  0
+    }
+  ],
+  "cudaVersion":  "13.2",
+  "writerId":  "01a1d815-d4b7-78e8-b1b4-72766f5f916f"
+}

@@ -1,0 +1,163 @@
+_wandb:
+    value:
+        cli_version: 0.31.0
+        e:
+            01a1d815-d4b7-78e8-b1b4-72766f5f916f:
+                args:
+                    - --gpus
+                    - "0"
+                    - --model-name
+                    - cfa_hlgatt_gpu
+                    - --wandb-mode
+                    - online
+                    - --wandb-project
+                    - cfa-hlgatt
+                    - --wandb-run-name
+                    - cfa_hlgatt_gpu
+                codePath: XDVioCFAHLGAtt/main.py
+                codePathLocal: main.py
+                cpu:
+                    model: Intel(R) Xeon(R) Platinum 8380 CPU @ 2.30GHz
+                cpu_count: 8
+                cpu_count_logical: 8
+                cudaVersion: "13.2"
+                disk:
+                    /:
+                        total: "524714139648"
+                        used: "457708724224"
+                email: mohamed.medhaffar12345@gmail.com
+                executable: /home/intern/miniforge3/envs/cuda-dev/bin/python
+                git:
+                    commit: 9c72ea814f2e3a3914bf20234fb4811a8646a78a
+                    remote: https://github.com/MedMdhaffar/EdgeVioo.git
+                gpu: NVIDIA A100-SXM4-80GB
+                gpu_count: 1
+                gpu_nvidia:
+                    - architecture: Ampere
+                      name: NVIDIA A100-SXM4-80GB
+                      numaNode: 0
+                      pciBusId: "00000000:03:00.0"
+                      uuid: GPU-41d9313e-3041-09a7-4dce-c6b9020fe0bf
+                host: Analytic
+                memory:
+                    total: "33654800384"
+                os: Linux-6.8.0-138-generic-x86_64-with-glibc2.35
+                program: /home/intern/tutoree/EdgeVioo/XDVioCFAHLGAtt/main.py
+                python: CPython 3.11.15
+                root: /home/intern/tutoree/EdgeVioo/XDVioCFAHLGAtt
+                startedAt: "2026-11-14T03:24:31.796910Z"
+                writerId: 01a1d815-d4b7-78e8-b1b4-72766f5f916f
+        m: []
+        python_version: 3.11.15
+        t:
+            "1":
+                - 1
+                - 5
+                - 53
+            "2":
+                - 1
+                - 5
+                - 53
+            "3":
+                - 2
+                - 13
+                - 15
+                - 16
+            "4": 3.11.15
+            "5": 0.31.0
+            "12": 0.31.0
+            "13": linux-x86_64
+architecture:
+    value: cfa_hlgatt
+audio_list:
+    value: list/audio.list
+batch_size:
+    value: 128
+dataset_name:
+    value: XD-Violence
+evaluation_metric:
+    value: trapezoidal PR-AUC
+feature_size:
+    value: 1152
+flow_list:
+    value: list/flow.list
+geometry_precision:
+    value: float64
+gpus:
+    value: 0
+gt:
+    value: list/gt.npy
+lr:
+    value: 0.0001
+max_epoch:
+    value: 50
+max_seqlen:
+    value: 200
+modality:
+    value: MIX2
+model_name:
+    value: cfa_hlgatt_gpu
+model_settings:
+    value:
+        bottleneck_size: 256
+        cfa_dim: 512
+        cfa_heads: 8
+        classifier_epsilon: 2
+        curvature: -1
+        dropout: 0.1
+        feature_size: 1152
+        hyperbolic_dim: 32
+        leaky_relu_slope: -2
+        max_tangent_norm: 5
+        num_classes: 1
+        prefix_size: 64
+num_classes:
+    value: 1
+pretrained_ckpt:
+    value: null
+profile:
+    value: false
+profile_dir:
+    value: profiles
+profile_steps:
+    value: 5
+rgb_list:
+    value: list/rgb.list
+test_audio_list:
+    value: list/audio_test.list
+test_flow_list:
+    value: list/flow_test.list
+test_rgb_list:
+    value: list/rgb_test.list
+training_settings:
+    value:
+        batch_size: 128
+        compile_model: false
+        evaluation_crops: 5
+        gamma: 0.1
+        is_topk: true
+        loss: BCEWithLogits
+        lr: 0.0001
+        max_epoch: 50
+        max_seqlen: 200
+        mil_k: min(L, L // 16 + 1)
+        mil_pooling: mean of top-k valid logits
+        milestones:
+            - 10
+        optimizer: Adam
+        scheduler: MultiStepLR
+        weight_decay: 0
+wandb_entity:
+    value: null
+wandb_log_model:
+    value: false
+wandb_mode:
+    value: online
+wandb_project:
+    value: cfa-hlgatt
+wandb_run_name:
+    value: cfa_hlgatt_gpu
+wandb_watch:
+    value: false
+workers:
+    value: 4

@@ -1,117 +1,99 @@
+"""Single-output RGB/VGGish CFA -> HLGAtt -> hyperbolic anomaly detector.
+
+This is an assumption-dependent implementation, not an exact reproduction;
+see layers.py for source references and choices resolving ambiguous equations.
+The former online branch and architecture-specific optimizer attributes are
+intentionally absent. Existing training/evaluation callers need integration.
+"""
+
+import math
 
 import torch
-import torch.nn as nn
-import torch.nn.functional as F
-import torch.nn.init as torch_init
-from layers import GraphConvolution, SimilarityAdj, DistanceAdj
+from torch import nn
 
+from layers import (CrossModalFusionAdapter, HLGAttention, HyperbolicClassifier,
+                    bound_tangent, expmap0)
 
-def weight_init(m):
-    classname = m.__class__.__name__
-    if classname.find('Conv') != -1 or classname.find('Linear') != -1:
-        torch_init.xavier_uniform_(m.weight)
-        # m.bias.data.fill_(0.1)
 
 class Model(nn.Module):
+    """Inputs [B,T,1152], optional integer lengths [B]; logits [B,T,1].
+
+    Optional args (no configuration-file changes required):
+      cfa_dim=512, cfa_heads=8, prefix_size=64, bottleneck_size=256,
+      dropout=0.1, hyperbolic_dim=32, leaky_relu_slope=-2.,
+      classifier_epsilon=2., max_tangent_norm=5., curvature=-1.
+
+    Widths 512 and D_H=32 are implementation defaults, not reported dimensions.
+    We interpret the paper's 2D_H as spatial fused width: 2D_H+1 ambient
+    coordinates after expmap; each branch has D_H+1 ambient coordinates.
+    This resolves ambiguous dimension notation explicitly. Curvature is fixed
+    at -1 despite the paper's separate discussion of learned curvature.
+    max_seqlen is deliberately ignored: it never determines parameter shapes.
+
+    Parameters/CFA support float32 or float64. Geometry always runs float64,
+    with autocast disabled, and output is returned in the input dtype.
+    Explicit half/bfloat16 inputs or parameters are unsupported. Padded logits
+    are zero, which is probability 0.5 after sigmoid; downstream losses and
+    metrics must still exclude padding.
+    """
+
     def __init__(self, args):
-        super(Model, self).__init__()
+        super().__init__()
+        if getattr(args, 'feature_size', 1152) != 1152:
+            raise ValueError('Model requires feature_size=1152 (1024 RGB + 128 audio)')
+        if getattr(args, 'num_classes', 1) != 1:
+            raise ValueError('Model supports num_classes=1 only')
+        if getattr(args, 'curvature', -1.) != -1.:
+            raise ValueError('Only fixed curvature -1 is supported')
+        dim = getattr(args, 'hyperbolic_dim', 32)
+        if not isinstance(dim, int) or dim < 1:
+            raise ValueError('hyperbolic_dim must be a positive spatial dimension')
+        self.max_tangent_norm = getattr(args, 'max_tangent_norm', 5.)
+        if not math.isfinite(self.max_tangent_norm) or not 0 < self.max_tangent_norm <= 10:
+            raise ValueError('max_tangent_norm must be in (0,10] for float64 geometry')
+        slope = getattr(args, 'leaky_relu_slope', -2.)
+        epsilon = getattr(args, 'classifier_epsilon', 2.)
+        if not math.isfinite(slope) or not math.isfinite(epsilon) or epsilon <= 0:
+            raise ValueError('Require finite LeakyReLU slope and positive classifier epsilon')
+        self.cfa = CrossModalFusionAdapter(
+            out_dim=2 * dim, width=getattr(args, 'cfa_dim', 512),
+            heads=getattr(args, 'cfa_heads', 8),
+            prefix_size=getattr(args, 'prefix_size', 64),
+            bottleneck_size=getattr(args, 'bottleneck_size', 256),
+            dropout=getattr(args, 'dropout', 0.1))
+        self.hlgatt = HLGAttention(2 * dim, dim, negative_slope=slope)
+        self.classifier = HyperbolicClassifier(dim, epsilon, self.max_tangent_norm)
 
-        n_features = args.feature_size
-        n_class = args.num_classes
-
-        self.conv1d1 = nn.Conv1d(in_channels=n_features, out_channels=512, kernel_size=1, padding=0)
-        self.conv1d2 = nn.Conv1d(in_channels=512, out_channels=128, kernel_size=1, padding=0)
-        self.conv1d3 = nn.Conv1d(in_channels=128, out_channels=32, kernel_size=5, padding=2)
-        self.conv1d4 = nn.Conv1d(in_channels=32, out_channels=32, kernel_size=5, padding=2)
-        # Graph Convolution
-        self.gc1 = GraphConvolution(128, 32, residual=True)  # nn.Linear(128, 32)
-        self.gc2 = GraphConvolution(32, 32, residual=True)
-        self.gc3 = GraphConvolution(128, 32, residual=True)  # nn.Linear(128, 32)
-        self.gc4 = GraphConvolution(32, 32, residual=True)
-        self.gc5 = GraphConvolution(128, 32, residual=True)  # nn.Linear(128, 32)
-        self.gc6 = GraphConvolution(32, 32, residual=True)
-        self.simAdj = SimilarityAdj(n_features, 32)
-        # Some inference utilities construct a minimal argument namespace.
-        # A zero-length cache remains valid because DistanceAdj can build an
-        # arbitrary evaluation length directly on the model device.
-        self.disAdj = DistanceAdj(getattr(args, 'max_seqlen', 0))
-
-        self.classifier = nn.Linear(32*3, n_class)
-        self.approximator = nn.Sequential(nn.Conv1d(128, 64, 1, padding=0), nn.ReLU(),
-                                          nn.Conv1d(64, 32, 1, padding=0), nn.ReLU())
-        self.conv1d_approximator = nn.Conv1d(32, 1, 5, padding=0)
-        self.dropout = nn.Dropout(0.6)
-        self.relu = nn.ReLU()
-        self.tanh = nn.Tanh()
-        self.sigmoid = nn.Sigmoid()
-        self.apply(weight_init)
-
-
-
-    def forward(self, inputs, seq_len):
-        x = inputs.permute(0, 2, 1)  # for conv1d
-        x = self.relu(self.conv1d1(x))
-        x = self.dropout(x)
-        x = self.relu(self.conv1d2(x))
-        x = self.dropout(x)
-
-        logits = self.approximator(x)
-        logits = F.pad(logits, (4, 0))
-        logits = self.conv1d_approximator(logits)
-        logits = logits.permute(0, 2, 1)
-        x = x.permute(0, 2, 1)  # b*t*c
-
-        ## gcn
-        scoadj = self.sadj(logits.detach(), seq_len)
-        adj = self.adj(inputs, seq_len)
-        disadj = self.disAdj(x.shape[0], x.shape[1])
-        x1_h = self.relu(self.gc1(x, adj))
-        x1_h = self.dropout(x1_h)
-        x2_h = self.relu(self.gc3(x, disadj))
-        x2_h = self.dropout(x2_h)
-        x3_h = self.relu(self.gc5(x, scoadj))
-        x3_h = self.dropout(x3_h)
-        x1 = self.relu(self.gc2(x1_h, adj))
-        x1 = self.dropout(x1)
-        x2 = self.relu(self.gc4(x2_h, disadj))
-        x2 = self.dropout(x2)
-        x3 = self.relu(self.gc6(x3_h, scoadj))
-        x3 = self.dropout(x3)
-        x = torch.cat((x1, x2, x3), 2)
-        x = self.classifier(x)
-        return x, logits
-
-    def sadj(self, logits, seq_len):
-        lens = logits.shape[1]
-        soft = nn.Softmax(-1)
-        logits2 = self.sigmoid(logits).repeat(1, 1, lens)
-        tmp = logits2.permute(0, 2, 1)
-        adj = 1. - torch.abs(logits2 - tmp)
-        adj = 1 / (1 + torch.exp(-((adj - 0.5) / 0.1)))
+    def forward(self, inputs, seq_len=None):
+        if inputs.ndim != 3 or inputs.shape[-1] != 1152:
+            raise ValueError('inputs must have shape [B,T,1152]')
+        if inputs.shape[0] < 1 or inputs.shape[1] < 1:
+            raise ValueError('B and T must be positive; zero valid lengths are supported')
+        if inputs.dtype not in (torch.float32, torch.float64):
+            raise TypeError('inputs must be float32 or float64')
+        if self.cfa.query.weight.dtype not in (torch.float32, torch.float64):
+            raise TypeError('Model parameters must be float32 or float64')
+        batch, time, _ = inputs.shape
         if seq_len is None:
-            return soft(adj)
-
-        seq_len = seq_len.to(adj.device)
-        positions = torch.arange(lens, device=adj.device)
-        valid = positions.unsqueeze(0) < seq_len.unsqueeze(1)
-        pair_valid = valid.unsqueeze(2) & valid.unsqueeze(1)
-        masked_adj = adj.masked_fill(~pair_valid, torch.finfo(adj.dtype).min)
-        return soft(masked_adj) * pair_valid
-
-
-    def adj(self, x, seq_len):
-        soft = nn.Softmax(-1)
-        x2 = x.matmul(x.permute(0,2,1)) # B*T*T
-        x_norm = torch.norm(x, p=2, dim=2, keepdim=True)  # B*T*1
-        x_norm_x = x_norm.matmul(x_norm.permute(0,2,1))
-        x2 = x2/(x_norm_x+1e-20)
-        x2 = F.threshold(x2, 0.7, 0)
-        if seq_len is None:
-            return soft(x2)
-
-        seq_len = seq_len.to(x2.device)
-        positions = torch.arange(x2.shape[1], device=x2.device)
-        valid = positions.unsqueeze(0) < seq_len.unsqueeze(1)
-        pair_valid = valid.unsqueeze(2) & valid.unsqueeze(1)
-        masked_x2 = x2.masked_fill(~pair_valid, torch.finfo(x2.dtype).min)
-        return soft(masked_x2) * pair_valid
+            valid = torch.ones(batch, time, dtype=torch.bool, device=inputs.device)
+        else:
+            if seq_len.ndim != 1 or seq_len.shape[0] != batch:
+                raise ValueError('seq_len must have shape [B]')
+            if seq_len.dtype not in (torch.int8, torch.int16, torch.int32,
+                                     torch.int64, torch.uint8):
+                raise TypeError('seq_len must contain integers')
+            lengths = seq_len.to(device=inputs.device, dtype=torch.int64)
+            torch._assert_async(((lengths >= 0) & (lengths <= time)).all(),
+                                'seq_len must be between zero and T')
+            valid = torch.arange(time, device=inputs.device)[None, :] < lengths[:, None]
+        # Sanitize padding before projections, even if it contains NaNs/garbage.
+        clean = inputs.masked_fill(~valid[..., None], 0.)
+        torch._assert_async(torch.isfinite(clean).all(), 'Valid inputs must be finite')
+        with torch.autocast(device_type=inputs.device.type, enabled=False):
+            clean = clean.to(dtype=self.cfa.query.weight.dtype)
+            fused = self.cfa(clean[..., :1024], clean[..., 1024:], valid)
+            tangent = bound_tangent(fused.to(torch.float64), self.max_tangent_norm)
+            hyperbolic = expmap0(tangent)
+            attended = self.hlgatt(hyperbolic, valid)
+            logits = self.classifier(attended).to(dtype=inputs.dtype)
+        return logits.masked_fill(~valid[..., None], 0.)
