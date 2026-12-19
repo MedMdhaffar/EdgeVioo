@@ -1,0 +1,45 @@
+# External repositories and training artifacts
+/models/original/
+*.pkl
+*.pt
+*.pth
+*.onnx
+*.engine
+*.plan
+*.npy
+*.npz
+*.safetensors
+/models/onnx/*
+!/models/onnx/.gitkeep
+/models/engines/*
+!/models/engines/.gitkeep
+# Private recordings and generated results
+/data/videos/*
+!/data/videos/.gitkeep
+/data/reference/*
+!/data/reference/.gitkeep
+/results/*
+!/results/.gitkeep
+*.mp4
+*.mkv
+*.avi
+*.wav
+*.log
+# Local build, environments and overrides
+/build*/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+*.o
+*.so
+*.a
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+configs/*.local.*
+.vscode/
+.idea/
+*.swp
+.DS_Store
