@@ -1,18 +1,3 @@
-# External repositories and training artifacts
-/models/original/
-*.pkl
-*.pt
-*.pth
-*.onnx
-*.engine
-*.plan
-*.npy
-*.npz
-*.safetensors
-/models/onnx/*
-!/models/onnx/.gitkeep
-/models/engines/*
-!/models/engines/.gitkeep
 # Private recordings and generated results
 /data/videos/*
 !/data/videos/.gitkeep
