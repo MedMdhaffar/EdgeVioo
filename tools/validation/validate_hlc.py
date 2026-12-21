@@ -14,7 +14,7 @@ from tools.export.hlc_online import HLCOnline, load_checkpoint
 
 
 PROJECT = Path(__file__).resolve().parents[2]
-DEFAULT_REFERENCE = PROJECT / "models/original/EdgeVioo/XDVioOriginalModel"
+DEFAULT_REFERENCE = PROJECT / "models/original/XDVioOriginalModel"
 TOLERANCE = 1e-5
 
 

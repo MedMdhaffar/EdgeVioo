@@ -25,3 +25,9 @@ configs/*.local.*
 .DS_Store
 .video_tools
 
+
+# Local TensorRT builds and capture/benchmark runs
+/models/engines/*.engine
+/results/benchmarks/
+/results/av_tests/
+*.mkv

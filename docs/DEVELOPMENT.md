@@ -2,7 +2,7 @@
 
 ## 1. Goal and scope
 
-Build a headless C++ application that receives CSI video and USB microphone audio, estimates a scene-level violence score every 16 frames and reports timestamped results over SSH. Use DeepStream and GStreamer for live media and TensorRT for inference. Python is permitted for reference evaluation, model preparation, export and validation. The deployed executable should run independently of Python.
+Build a headless C++ application that receives Havit USB video and USB microphone audio, estimates a scene-level violence score every 16 frames and reports timestamped results over SSH. Use DeepStream and GStreamer for live media and TensorRT for inference. Python is permitted for reference evaluation, model preparation, export and validation. The deployed executable should run independently of Python.
 
 The trained detector follows Wu et al., [Not only Look, but also Listen](https://arxiv.org/abs/2007.04687). The [upstream XDVioDet repository](https://github.com/Roc-Ng/XDVioDet) explains the research model. Our own checkpoint and local five-crop code define deployment behavior. The output is a score for a time interval. It does not identify people, locate an individual or establish that violence occurred. Keep human review in the loop.
 
@@ -55,7 +55,7 @@ The preflight compares SHA-256 digests against the files present when the scaffo
 Set the reference root in the current shell.
 
 ```bash
-REF="$PWD/models/original/EdgeVioo/XDVioOriginalModel"
+REF="$PWD/models/original/XDVioOriginalModel"
 ls "$REF/five_crop_results"
 git -C "$REF" rev-parse HEAD
 git -C "$REF/video_features" rev-parse HEAD
@@ -82,7 +82,7 @@ Obtain the original City of God excerpt named in the manifest for exact MP4 comp
 ## 4. Processing contract
 
 ```text
-CSI or MP4 -> 24 FPS -> 16 frames -> five RGB crops -> I3D [5,1024]
+USB video or MP4 -> 24 FPS -> 16 frames -> five RGB crops -> I3D [5,1024]
                                                               |
 USB or MP4 -> mono 16 kHz -> end-aligned log-mel -> VGGish [128]
                                                               |
@@ -158,7 +158,7 @@ If device nodes are missing, compare host and SSH sandbox visibility, driver reg
 
 ### Day 5 — Switch to live sources
 
-- [ ] Start with one CSI source through Argus, DeepStream streammux and conversion. Keep the application headless. Adapt the installed deepstream-3d-action-recognition sample where useful.
+- [ ] Start with one Havit USB source through v4l2src and MJPEG decoding, DeepStream streammux and conversion. Keep the application headless. Adapt the installed deepstream-3d-action-recognition sample where useful.
 - [ ] Feed ALSA and video buffers with a common running-time origin. Use bounded queues and asynchronous workers. Never block the capture callback on a long engine invocation.
 - [ ] Report snippet index, media end time, score, warmup status, dropped snippets and queue age. On a gap reset affected history and report it. Discard stale work in whole snippets.
 - [ ] Confirm Ctrl+C releases the camera and microphone and that restarting works.
@@ -189,3 +189,52 @@ snippet,end_ms,score,warmup,video_ms,audio_ms,hlc_ms,queue_ms,score_age_ms,dropp
 Measure GPU completion before recording latency. Report median and 95th percentile timing, peak RAM, swap activity, temperature, dropped work and scores per second. Score age measures arrival after the snippet end. Event detection delay requires a labeled onset. Report AP, precision, recall or false alarms per hour only with appropriate labels and duration. A visual plot or one parity clip cannot establish general accuracy.
 
 Prioritize five-crop MIX2. Try sequential execution for memory pressure, then center-only for throughput. If real-time fusion remains infeasible, demonstrate validated file replay and live sensor capture separately. Preserve the evidence for each limitation. Do not describe separate components as a working live detector.
+
+## Jetson replay
+
+The executable uses C++17 with CUDA runtime calls and TensorRT 8.0 enqueueV2.
+Build on the target with ./scripts/build.sh. CUDA 10.2 headers and libcudart are
+located under /usr/local/cuda. Custom CUDA image kernels belong to Phase 2.3.
+
+1. Run ./build/edgevio --check-fixtures to validate the fixed little-endian
+   NumPy v1 feature layout, shared audio, CSV order and center crop correspondence.
+2. Run ./scripts/replay_hlc.sh to exercise both HLC engines. Each pass starts
+   with zero history. Pass two replays all 63 snippets. Pass three zeros the
+   center crop and checks the other four logits. The CPU PyTorch score in
+   results/hlc_validation.csv is the numerical target. Both the CUDA PyTorch
+   scores and historical scores are reported. GPU events exclude host transfers.
+3. Run ./scripts/build_i3d_engine.sh b1 fp16 and then b1 fp32 separately.
+   The script verifies the I3D SHA256SUMS, builds the engine with 64 MiB of
+   tactic workspace by default, measures synthetic performance and loads
+   the candidate in C++ to compare all five real embeddings. The workspace
+   limit does not cap total process memory. Monitor tegrastats over SSH.
+4. Only if memory permits, substitute b5 for b1. Avoid concurrent builds.
+   The b1 replay reads the batch-five file one crop at a time. The reported
+   warm compute time repeats the last resident input and excludes preprocessing,
+   copies and synchronization overhead. Compare it with the 666.67 ms interval
+   while reserving time for all other stages. It is not live pipeline latency.
+
+Full logs are under results/benchmarks. Strict FP32 comparisons return exit 1
+above 1e-5 maximum absolute error. FP16 uses --measure-only, which still reports
+the FP32 comparison but makes no FP16 accuracy claim. Operational errors return
+nonzero in either mode. A strict mismatch retains the candidate in the run
+directory for diagnosis. For a repeat without rebuilding, use e.g.
+`./build/edgevio --validate-i3d-b1 --engine models/engines/i3d_rgb_b1_fp16.engine --measure-only`.
+
+## Phase 2.3 — Five-crop CUDA preprocessing
+
+Build with ./scripts/build.sh and run ./scripts/validate_cuda_preprocess.sh on
+the GPU host. The fixture is a packed chronological RGB8 clip [16,346,640,3].
+The host test compares every FP32 element with input_b5.bin. The GPU test
+uses the same sampling tables and fixed-point arithmetic, writes directly into
+the TensorRT rgb_clip binding, and checks packed pixels and embeddings separately.
+The FP16-enabled engine still takes FP32 inputs. A pixel mismatch fails either run.
+
+VideoPreprocess accepts packed RGB8, with one width and height per instance.
+Recreate it on resolution changes. Upload once per snippet and keep host storage
+alive until transfer completes. Use the engine stream for packing. For batch one,
+pack crops 0 to 4 in order, enqueue and consume each embedding before reusing the
+binding. For a batch-five plan use --validate-cuda-i3d-b5. Only validation copies
+the packed clip back for comparison. Warm packing timing excludes uploads, readback,
+I3D execution and decoding. MJPEG decoding, stride handling, conversion to RGB and
+24 FPS sampling must happen upstream. No frame-rate guarantee is implied.

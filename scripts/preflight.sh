@@ -2,7 +2,7 @@
 # Read-only inventory. Keep later hardware dependencies separate from HLC readiness.
 set -eu
 cd "$(dirname "$0")/.."
-root=models/original/EdgeVioo/XDVioOriginalModel
+root=models/original/XDVioOriginalModel
 models=$root/video_features/models
 status=0
 case "${1:-hlc}" in
