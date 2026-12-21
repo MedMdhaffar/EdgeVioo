@@ -1,0 +1,9 @@
+Tiny CUDA graph failed: ORT CUDA subprocess exit -11: Fatal Python error: Segmentation fault
+
+Current thread 0x000071ef419cd740 (most recent call first):
+  File "/home/mohamed/miniconda3/envs/ml/lib/python3.11/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py", line 764 in _create_inference_session
+  File "/home/mohamed/miniconda3/envs/ml/lib/python3.11/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py", line 694 in __init__
+  File "<string>", line 9 in <module>
+
+Extension modules: numpy._core._multiarray_umath, numpy.linalg._umath_linalg (total: 2)
+

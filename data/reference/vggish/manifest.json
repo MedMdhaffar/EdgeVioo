@@ -1,0 +1,250 @@
+{
+  "target": 1e-05,
+  "torch": "2.12.1+cu126",
+  "cuda": "12.6",
+  "onnx": "1.24.0",
+  "onnxruntime": "1.32.0",
+  "numpy": "2.3.5",
+  "ffmpeg": "ffmpeg version 8.0.1 Copyright (c) 2000-2025 the FFmpeg developers",
+  "video_name": "Abuse_City.of.God.2002___00-37-20_00-38-02_label_B5-0-0.mp4",
+  "video_sha256": "dbe6e7ff1cabd782df2c542fc15f412622943d6e4b886432ae69e2946215264e",
+  "checkpoint_sha256": "10086976245803799d9194e9a73d9b6c1549c71d1b80106f5cade5608a561f4b",
+  "historical_audio_sha256": "ff3d59ec4442bd7837b1984262f6df3c68b4bee1fb798950c9737b44a4a75803",
+  "timestamps_sha256": "ff60ddc88cae3a2e61860ad5932209cacf2338f0f67b8047f3a274543fddcb81",
+  "waveform_samples": 672427,
+  "waveform_peak": 0.20628678798675537,
+  "sample_rate": 16000,
+  "window_samples": 15600,
+  "stft_window": 400,
+  "stft_hop": 160,
+  "fft_length": 512,
+  "mel_bands": 64,
+  "mel_min_hz": 125,
+  "mel_max_hz": 7500,
+  "log_offset": 0.01,
+  "first_window_left_padding": 4933,
+  "reference_device": "cpu",
+  "reference_batch": 1,
+  "comparisons": {
+    "standalone_vs_original_cpu": {
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "rmse": 0.0,
+      "min_cosine": 1.0,
+      "mean_cosine": 1.0,
+      "worst_index": [
+        0,
+        0
+      ],
+      "passed": true
+    },
+    "original_batch16_vs_batch1": {
+      "max_abs": 1.5497207641601562e-06,
+      "mean_abs": 6.17700506053451e-08,
+      "rmse": 1.3277673085383888e-07,
+      "min_cosine": 0.9999999999994965,
+      "mean_cosine": 0.9999999999998714,
+      "worst_index": [
+        26,
+        93
+      ],
+      "passed": true
+    },
+    "cuda_vs_cpu": {
+      "max_abs": 2.0265579223632812e-06,
+      "mean_abs": 9.231527136372669e-08,
+      "rmse": 2.0090269393593335e-07,
+      "min_cosine": 0.9999999999987873,
+      "mean_cosine": 0.999999999999704,
+      "worst_index": [
+        52,
+        8
+      ],
+      "passed": true
+    },
+    "onnx_cpu_vs_torch_cpu": {
+      "max_abs": 1.1920928955078125e-06,
+      "mean_abs": 6.24958273773599e-08,
+      "rmse": 1.3289811333579212e-07,
+      "min_cosine": 0.9999999999996931,
+      "mean_cosine": 0.9999999999998724,
+      "worst_index": [
+        51,
+        93
+      ],
+      "passed": true
+    }
+  },
+  "historical": {
+    "cpu_batch1": {
+      "max_abs": 2.428889274597168e-06,
+      "mean_abs": 1.1454459228035476e-07,
+      "rmse": 2.5259804310905567e-07,
+      "min_cosine": 0.9999999999978403,
+      "mean_cosine": 0.999999999999538,
+      "worst_index": [
+        15,
+        27
+      ],
+      "passed": true
+    },
+    "original_cpu_batch16": {
+      "max_abs": 2.562999725341797e-06,
+      "mean_abs": 1.0988053021257714e-07,
+      "rmse": 2.451154728473619e-07,
+      "min_cosine": 0.9999999999980016,
+      "mean_cosine": 0.999999999999565,
+      "worst_index": [
+        44,
+        60
+      ],
+      "passed": true
+    },
+    "cuda_batch1": {
+      "max_abs": 2.7418136596679688e-06,
+      "mean_abs": 1.290238634239705e-07,
+      "rmse": 2.819035079623877e-07,
+      "min_cosine": 0.999999999997136,
+      "mean_cosine": 0.9999999999994295,
+      "worst_index": [
+        22,
+        73
+      ],
+      "passed": true
+    }
+  },
+  "benchmark": {
+    "warmup": 5,
+    "iterations": 20,
+    "mean_ms": 8.770713663101196,
+    "median_ms": 8.639488220214844,
+    "p95_ms": 9.264486074447632,
+    "peak_allocated_bytes": 324765696,
+    "peak_reserved_bytes": 356515840
+  },
+  "parameters": {
+    "total": 72141184,
+    "fully_connected": 67641472,
+    "fp32_bytes": 288564736,
+    "fp16_bytes": 144282368
+  },
+  "gpu": "NVIDIA GeForce RTX 2050",
+  "graph": {
+    "ir_version": 6,
+    "opset": 11,
+    "bytes": 288569512,
+    "operators": {
+      "Conv": 6,
+      "Relu": 9,
+      "MaxPool": 4,
+      "Transpose": 1,
+      "Flatten": 1,
+      "Gemm": 3
+    },
+    "initializer_count": 18
+  },
+  "onnx_cuda_unavailable": "ORT CUDA subprocess exit -11: Fatal Python error: Segmentation fault\n\nCurrent thread 0x00007b8fe0968740 (most recent call first):\n  File \"/home/mohamed/miniconda3/envs/ml/lib/python3.11/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py\", line 764 in _create_inference_session\n  File \"/home/mohamed/miniconda3/envs/ml/lib/python3.11/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py\", line 694 in __init__\n  File \"<string>\", line 9 in <module>\n\nExtension modules: numpy._core._multiarray_umath, numpy.linalg._umath_linalg (total: 2)\n",
+  "causal_scores": {
+    "saved_input_vs_historical": {
+      "max_abs": 9.590387344360352e-05,
+      "mean_abs": 1.527924859334552e-05,
+      "rmse": 2.517043572944632e-05,
+      "min_cosine": 1.0,
+      "mean_cosine": 1.0,
+      "worst_index": [
+        34
+      ],
+      "passed": false
+    },
+    "fresh_audio_vs_historical": {
+      "max_abs": 9.60230827331543e-05,
+      "mean_abs": 1.529778634744977e-05,
+      "rmse": 2.519663062455878e-05,
+      "min_cosine": 1.0,
+      "mean_cosine": 1.0,
+      "worst_index": [
+        34
+      ],
+      "passed": false
+    },
+    "fresh_audio_vs_saved_input": {
+      "max_abs": 2.8312206268310547e-07,
+      "mean_abs": 6.241339539724683e-08,
+      "rmse": 9.708612867061094e-08,
+      "min_cosine": 1.0,
+      "mean_cosine": 1.0,
+      "worst_index": [
+        32
+      ],
+      "passed": true
+    },
+    "fresh_stream_vs_full": {
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "rmse": 0.0,
+      "min_cosine": 1.0,
+      "mean_cosine": 1.0,
+      "worst_index": [
+        0
+      ],
+      "passed": true
+    },
+    "fresh_reset_replay": {
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "rmse": 0.0,
+      "min_cosine": 1.0,
+      "mean_cosine": 1.0,
+      "worst_index": [
+        0
+      ],
+      "passed": true
+    },
+    "startup_fresh_vs_saved_input": {
+      "max_abs": 2.384185791015625e-07,
+      "mean_abs": 1.7881393432617188e-07,
+      "rmse": 1.837138534477048e-07,
+      "min_cosine": 1.0,
+      "mean_cosine": 1.0,
+      "worst_index": [
+        1
+      ],
+      "passed": true
+    }
+  },
+  "arrays": {
+    "waveform_windows": {
+      "shape": [
+        63,
+        15600
+      ],
+      "dtype": "<f4",
+      "bytes": 3931200
+    },
+    "log_mel": {
+      "shape": [
+        63,
+        1,
+        96,
+        64
+      ],
+      "dtype": "<f4",
+      "bytes": 1548288
+    },
+    "audio_features": {
+      "shape": [
+        63,
+        128
+      ],
+      "dtype": "<f4",
+      "bytes": 32256
+    },
+    "timestamps_ms": {
+      "shape": [
+        63
+      ],
+      "dtype": "<f8",
+      "bytes": 504
+    }
+  }
+}
