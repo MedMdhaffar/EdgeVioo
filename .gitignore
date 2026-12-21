@@ -3,8 +3,6 @@
 !/data/videos/.gitkeep
 /data/reference/*
 !/data/reference/.gitkeep
-/results/*
-!/results/.gitkeep
 *.mp4
 *.mkv
 *.avi

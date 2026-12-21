@@ -1,0 +1,5 @@
+original strides tf32 False stride (2408448, 16, 1, 10752, 48) {'max_abs': 0.0031305253505706787, 'mean_abs': 0.00026301498096952257, 'rmse': 0.00039542243957848964, 'min_cosine': 0.9999981481399617, 'worst_index': [1, 681], 'passed': False}
+contiguous tf32 False stride (2408448, 802816, 50176, 224, 1) {'max_abs': 0.0031305253505706787, 'mean_abs': 0.00026301498096952257, 'rmse': 0.00039542243957848964, 'min_cosine': 0.9999981481399617, 'worst_index': [1, 681], 'passed': False}
+original strides tf32 True stride (2408448, 16, 1, 10752, 48) {'max_abs': 0.0011300742626190186, 'mean_abs': 0.00011224568661261092, 'rmse': 0.00016026035479127545, 'min_cosine': 0.9999997073815821, 'worst_index': [4, 914], 'passed': False}
+contiguous tf32 True stride (2408448, 802816, 50176, 224, 1) {'max_abs': 0.0011300742626190186, 'mean_abs': 0.00011224568661261092, 'rmse': 0.00016026035479127545, 'min_cosine': 0.9999997073815821, 'worst_index': [4, 914], 'passed': False}
+original non-contiguous vs saved contiguous strict reference {'max_abs': 0.0, 'mean_abs': 0.0, 'rmse': 0.0, 'min_cosine': 0.9999999999999999, 'worst_index': [0, 0], 'passed': True}

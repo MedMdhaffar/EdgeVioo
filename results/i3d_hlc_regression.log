@@ -1,0 +1,12 @@
+
+CPU | 63 snippets | 666,497 parameters
+  FAIL original vs saved: max=9.59038734e-05, mean=1.52792491e-05, worst index=(np.int64(34),), within tolerance=36/63
+  PASS standalone vs original (crop probabilities): max=0, mean=0, worst index=(np.int64(0), np.int64(0)), within tolerance=315/315
+  PASS stream vs full (crop probabilities): max=0, mean=0, worst index=(np.int64(0), np.int64(0)), within tolerance=315/315
+  FAIL stream vs saved: max=9.59038734e-05, mean=1.52792491e-05, worst index=(np.int64(34),), within tolerance=36/63
+  PASS reset and replay: max=0, mean=0, worst index=(np.int64(0), np.int64(0)), within tolerance=315/315
+  PASS causality: max=0, mean=0, worst index=(np.int64(0), np.int64(0)), within tolerance=155/155
+  PASS independent crop histories: max=2.38418579e-07, mean=1.61902296e-08, worst index=(np.int64(4), np.int64(36)), within tolerance=315/315
+  FAIL FP64 diagnostic vs saved: max=9.5867469e-05, mean=1.52784913e-05, worst index=(np.int64(34),), within tolerance=36/63
+
+FAIL Phase 1.3 at absolute tolerance 1e-05

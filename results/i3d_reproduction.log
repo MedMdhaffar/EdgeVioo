@@ -1,0 +1,11 @@
+[0;93m2026-12-21 13:42:03.028212833 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier[m
+/mnt/d/tutorés/tutore-main/python_development/EdgeVioo/tools/export/export_i3d_onnx.py:74: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(model, torch.zeros(shape), str(raw), input_names=['rgb_clip'],
+/home/mohamed/miniconda3/envs/ml/lib/python3.11/site-packages/torch/onnx/_internal/torchscript_exporter/jit_utils.py:308: UserWarning: Constant folding - Only steps=1 can be constant folded for opset >= 10 onnx::Slice op. Constant folding not applied. (Triggered internally at /pytorch/torch/csrc/jit/passes/onnx/constant_fold.cpp:178.)
+  _C._jit_pass_onnx_node_shape_type_inference(node, params_dict, opset_version)
+/home/mohamed/miniconda3/envs/ml/lib/python3.11/site-packages/torch/onnx/_internal/torchscript_exporter/utils.py:714: UserWarning: Constant folding - Only steps=1 can be constant folded for opset >= 10 onnx::Slice op. Constant folding not applied. (Triggered internally at /pytorch/torch/csrc/jit/passes/onnx/constant_fold.cpp:178.)
+  _C._jit_pass_onnx_graph_shape_type_inference(
+/home/mohamed/miniconda3/envs/ml/lib/python3.11/site-packages/torch/onnx/_internal/torchscript_exporter/utils.py:1187: UserWarning: Constant folding - Only steps=1 can be constant folded for opset >= 10 onnx::Slice op. Constant folding not applied. (Triggered internally at /pytorch/torch/csrc/jit/passes/onnx/constant_fold.cpp:178.)
+  _C._jit_pass_onnx_graph_shape_type_inference(
+/tmp/edgevio-i3d-reproduction/i3d_rgb_b1.onnx 49170368 {'Conv': 57, 'Relu': 57, 'MaxPool': 13, 'Concat': 9, 'AveragePool': 1, 'Squeeze': 2, 'ReduceMean': 1}
+/tmp/edgevio-i3d-reproduction/i3d_rgb_b5.onnx 49170368 {'Conv': 57, 'Relu': 57, 'MaxPool': 13, 'Concat': 9, 'AveragePool': 1, 'Squeeze': 2, 'ReduceMean': 1}
