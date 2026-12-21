@@ -9,7 +9,6 @@
 *.mkv
 *.avi
 *.wav
-*.log
 # Local build, environments and overrides
 /build*/
 cmake-build-*/
@@ -29,3 +28,4 @@ configs/*.local.*
 *.swp
 .DS_Store
 .video_tools
+
