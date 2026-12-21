@@ -28,3 +28,4 @@ configs/*.local.*
 .idea/
 *.swp
 .DS_Store
+.video_tools
