@@ -1,8 +1,6 @@
 # Private recordings and generated results
 /data/videos/*
 !/data/videos/.gitkeep
-/data/reference/*
-!/data/reference/.gitkeep
 *.mp4
 *.mkv
 *.avi
